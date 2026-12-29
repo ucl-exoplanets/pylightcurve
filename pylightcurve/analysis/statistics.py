@@ -67,7 +67,7 @@ def correlation(datax, datay):
     datax = np.array(datax)
     datay = np.array(datay)
     correlation_xy = (np.sum((datax - np.mean(datax)) * (datay - np.mean(datay))) /
-                      ((len(datax) - 1) * np.std(datax) * np.std(datay)))
+                      (len(datax) * np.std(datax) * np.std(datay)))
 
     return correlation_xy
 

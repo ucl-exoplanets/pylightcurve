@@ -91,7 +91,8 @@ def two_d_distribution(datax, datay, step=5.0, abs_step_x=None, abs_step_y=None,
 
     datax = datax.flatten()
     datay = datay.flatten()
-    int_test = (np.sum((datax-np.int_(datax))**2) == 0) + (np.sum((datax-np.int_(datax))**2) == 0)
+    int_test_x = np.sum((datax-np.int_(datax))**2) == 0
+    int_test_y = np.sum((datay-np.int_(datay))**2) == 0
 
     if samples:
         datax = datax[::int(len(datax)/samples + 1)]
@@ -150,7 +151,7 @@ def two_d_distribution(datax, datay, step=5.0, abs_step_x=None, abs_step_y=None,
     else:
         step_x = abs_step_x
 
-    if int_test:
+    if int_test_x:
         step_x = max(1, round(step_x, 0))
 
     bins_number_x = int((max_value_x - min_value_x) / step_x) + 1
@@ -164,7 +165,7 @@ def two_d_distribution(datax, datay, step=5.0, abs_step_x=None, abs_step_y=None,
     else:
         step_y = abs_step_y
 
-    if int_test:
+    if int_test_y:
         step_y = max(1, round(step_y, 0))
 
     bins_number_y = int((max_value_y - min_value_y) / step_y) + 1

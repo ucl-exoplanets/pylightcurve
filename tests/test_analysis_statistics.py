@@ -44,3 +44,9 @@ def test_mean_std_from_median_mad():
 
     assert abs(median - 5.0) < 0.03
     assert abs(std - 2.0) < 0.03
+
+
+def test_correlation():
+
+    x = np.array([1., 2., 3., 4.])
+    assert abs(plc.correlation(x, x) - 1) < 1e-12
