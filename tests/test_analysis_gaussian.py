@@ -92,3 +92,14 @@ def test_gaussian():
     assert round(results[0][4]) == 3
     assert round(results[0][5]) == 1
     assert round(results[0][6]) == 1
+
+
+def test_find_single_star_wide_frame():
+
+    y, x = np.mgrid[0:100, 0:300] + 0.5
+    frame = np.random.default_rng(0).normal(1000, 10, (100, 300))
+    frame += 5000 * np.exp(-0.5 * ((x - 250.3) ** 2 + (y - 50.2) ** 2) / 4)
+
+    star = plc.find_single_star(frame, 250, 50)
+    assert star is not None
+    assert abs(star[0] - 250.3) < 0.1 and abs(star[1] - 50.2) < 0.1
