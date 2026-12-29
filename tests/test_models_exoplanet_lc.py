@@ -216,3 +216,9 @@ def test_eclipse_duration_eccentric():
     reference = np.sum(inside) * (time_array[1] - time_array[0])
 
     assert abs(plc.eclipse_duration(0.1, *pars) / reference - 1) < 1e-3
+
+
+def test_exotethys_out_of_grid():
+
+    with pytest.raises(plc.PyLCProcessError):
+        plc.exotethys(4.4, 20000., 0., 'COUSINS_R')
