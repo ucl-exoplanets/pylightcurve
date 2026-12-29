@@ -323,3 +323,35 @@ def test_exoplanet():
 
     planet = plc.locate_planet(330.795, 18.884, 0.02)
     assert planet.name == 'HD209458b'
+
+
+def test_per_observation_reduced_chi_sqr():
+
+    ldcs = [0.6, -0.3, 0.6, -0.25]
+    planet = plc.Planet('test', 330.795, 18.884, 4.36, 6065., 0., 0.12086, 3.5247486, 8.76, 0., 86.71, 0., 2458000.5)
+    planet.add_custom_limb_darkening_coefficients(ldcs, 'COUSINS_R', None, 'Phoenix_2018')
+    time = np.arange(-0.1, 0.1, 0.004) + planet.mid_time
+    flux = plc.transit_integrated(ldcs, 0.12086, 3.5247486, 8.76, 0., 86.71, 0., planet.mid_time, time, 60.)
+    flux += np.random.default_rng(1).normal(0, 0.001, len(time))
+    planet.add_observation(time, 'BJD_TDB', 60., 'mid', flux, np.ones_like(time) * 0.001, 'flux', 'COUSINS_R')
+
+    results = planet.transit_fitting(optimiser='curve_fit')
+    obs_stats = results['observations']['obs0']['statistics']
+    k = len(results['statistics']['corr_variables'].split(','))
+
+    assert np.isclose(obs_stats['res_red_chi_sqr'], obs_stats['res_chi_sqr'] / (len(time) - k))
+    assert np.isclose(obs_stats['res_red_chi_sqr'], results['statistics']['res_red_chi_sqr'])
+
+    planet.clear_observations()
+    e_mid = planet.eclipse_mid_time()
+    e_time = np.arange(-0.1, 0.1, 0.004) + e_mid
+    e_flux = plc.eclipse_integrated(0.003, 0.12086, 3.5247486, 8.76, 0., 86.71, 0., e_mid, e_time, 60.)
+    e_flux += np.random.default_rng(2).normal(0, 0.0001, len(e_time))
+    planet.add_observation(e_time, 'BJD_TDB', 60., 'mid', e_flux, np.ones_like(e_time) * 0.0001, 'flux', 'COUSINS_R')
+
+    e_results = planet.eclipse_fitting(optimiser='curve_fit', fit_fp_over_fs_limits=[0.001, 1000])
+    e_obs_stats = e_results['observations']['obs0']['statistics']
+    e_k = len(e_results['statistics']['corr_variables'].split(','))
+
+    assert np.isclose(e_obs_stats['res_red_chi_sqr'], e_obs_stats['res_chi_sqr'] / (len(e_time) - e_k))
+    assert np.isclose(e_obs_stats['res_red_chi_sqr'], e_results['statistics']['res_red_chi_sqr'])
