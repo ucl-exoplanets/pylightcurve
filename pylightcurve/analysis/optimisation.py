@@ -184,7 +184,7 @@ class Fitting:
         return self.model(self.input_data_x, *parameters)
 
     def _probability(self, theta):
-        if np.prod((0 < theta) * (theta < 1)):
+        if np.prod((0 <= theta) * (theta <= 1)):
             chi = (self.input_data_y - self._internal_model(theta)) / self.input_data_y_unc
             return -0.5 * (np.sum(chi * chi) +
                            np.sum(np.log(2.0 * np.pi * (self.input_data_y_unc * self.input_data_y_unc))))

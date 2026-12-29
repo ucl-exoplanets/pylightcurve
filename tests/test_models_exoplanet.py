@@ -355,3 +355,19 @@ def test_per_observation_reduced_chi_sqr():
 
     assert np.isclose(e_obs_stats['res_red_chi_sqr'], e_obs_stats['res_chi_sqr'] / (len(e_time) - e_k))
     assert np.isclose(e_obs_stats['res_red_chi_sqr'], e_results['statistics']['res_red_chi_sqr'])
+
+
+def test_fit_inclination_from_90_degrees():
+
+    ldcs = [0.6, -0.3, 0.6, -0.25]
+    planet = plc.Planet('test', 330.795, 18.884, 4.36, 6065., 0., 0.12, 3.5247486, 8.76, 0., 90., 0., 2458000.5)
+    planet.add_custom_limb_darkening_coefficients(ldcs, 'COUSINS_R', None, 'Phoenix_2018')
+    time = np.arange(-0.1, 0.1, 0.004) + planet.mid_time
+    flux = plc.transit_integrated(ldcs, 0.12, 3.5247486, 8.76, 0., 88., 0., planet.mid_time, time, 60.)
+    flux += np.random.default_rng(1).normal(0, 0.0005, len(time))
+    planet.add_observation(time, 'BJD_TDB', 60., 'mid', flux, np.ones_like(time) * 0.0005, 'flux', 'COUSINS_R',
+                           detrending_order=1)
+
+    results = planet.transit_fitting(fit_inclination=True, optimiser='curve_fit')
+
+    assert abs(results['parameters']['inclination']['value'] - 88) < 0.5
