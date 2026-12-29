@@ -46,7 +46,7 @@ def mean_std_from_median_mad(data, samples=None):
     dx = data - median
     mad = np.sqrt(np.median(dx * dx))
 
-    return median, mad * 0.6745
+    return median, mad / 0.6745
 
 
 def get_data_errorbars(data, window=3):

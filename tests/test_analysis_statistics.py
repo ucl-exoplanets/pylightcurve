@@ -35,3 +35,12 @@ def test_stats():
     assert plc.values_to_print(3.1234567, 3.0, 2.0) == ('3.1', '3.0', '2.0')
     assert plc.values_to_print(31.234567, 32.4, 22.1) == ('31.0', '32.0', '22.0')
     assert plc.values_to_print(31.234567, np.inf, 22.1) == ('31.23', 'NaN', 'NaN')
+
+
+def test_mean_std_from_median_mad():
+
+    data = np.random.default_rng(0).normal(5.0, 2.0, 200000)
+    median, std = plc.mean_std_from_median_mad(data)
+
+    assert abs(median - 5.0) < 0.03
+    assert abs(std - 2.0) < 0.03
