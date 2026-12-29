@@ -451,19 +451,8 @@ def eclipse_mid_time(period, sma_over_rs, eccentricity, inclination, periastron,
 
 def eclipse_duration(rp_over_rs, period, sma_over_rs, eccentricity, inclination, periastron):
 
-    aprox = transit_duration(rp_over_rs, period, sma_over_rs, eccentricity, inclination, periastron) * 60 * 60 * 24
-
-    emt = eclipse_mid_time(period, sma_over_rs, eccentricity, inclination, periastron, 10000)
-
-    def function_to_fit(x, t):
-        xx = planet_star_projected_distance(period, sma_over_rs, eccentricity, inclination, periastron,
-                                            10000, np.array(emt + t / 24 / 60 / 60))
-        return xx
-
-    popt1, pcov1 = curve_fit(function_to_fit, [0], [1.0 + rp_over_rs], p0=[-aprox / 2])
-    popt2, pcov2 = curve_fit(function_to_fit, [0], [1.0 + rp_over_rs], p0=[aprox / 2])
-
-    return (popt2[0] - popt1[0]) / 24 / 60 / 60
+    # the eclipse is the transit of the orbit seen from the opposite side
+    return transit_duration(rp_over_rs, period, sma_over_rs, eccentricity, inclination, periastron + 180)
 
 
 def eclipse_depth(fp_over_fs, rp_over_rs, period, sma_over_rs, eccentricity, inclination, periastron, precision=2):
