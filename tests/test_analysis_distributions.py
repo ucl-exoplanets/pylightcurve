@@ -83,3 +83,19 @@ def test_distribution_two_d():
     assert round(c[1][0][0], 1) == 5.8
     assert round(c[0][-1][-1], 1) == 15.4
     assert round(c[1][-1][-1], 1) == 15.4
+
+
+def test_two_d_distribution_integer_axes():
+
+    rng = np.random.default_rng(0)
+    int_vals = np.arange(1000) % 10
+    float_vals = rng.normal(0.0, 0.1, 1000)
+
+    # integer x with sub-unit float y must not force step_y >= 1
+    _, _, counts_xy = plc.two_d_distribution(int_vals, float_vals)
+    assert counts_xy.shape[0] > 1
+
+    # float x with integer y must round step_y to an integer >= 1
+    _, by, _ = plc.two_d_distribution(float_vals, int_vals)
+    step_y = by[1, 0] - by[0, 0]
+    assert step_y >= 1 and np.isclose(step_y, round(step_y))

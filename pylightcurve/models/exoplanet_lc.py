@@ -419,7 +419,7 @@ def eclipse_integrated(fp_over_fs, rp_over_rs, period, sma_over_rs, eccentricity
                                    mid_time, time_array_hr)
 
     projected_distance = np.where(
-        position_vector[0] < 0, 1.0 + 5.0 * rp_over_rs,
+        position_vector[0] < 0, 1.0 + 5.0 / rp_over_rs,
         np.sqrt(position_vector[1] * position_vector[1] + position_vector[2] * position_vector[2]))
 
     return np.mean(np.reshape(
@@ -451,19 +451,8 @@ def eclipse_mid_time(period, sma_over_rs, eccentricity, inclination, periastron,
 
 def eclipse_duration(rp_over_rs, period, sma_over_rs, eccentricity, inclination, periastron):
 
-    aprox = transit_duration(rp_over_rs, period, sma_over_rs, eccentricity, inclination, periastron) * 60 * 60 * 24
-
-    emt = eclipse_mid_time(period, sma_over_rs, eccentricity, inclination, periastron, 10000)
-
-    def function_to_fit(x, t):
-        xx = planet_star_projected_distance(period, sma_over_rs, eccentricity, inclination, periastron,
-                                            10000, np.array(emt + t / 24 / 60 / 60))
-        return xx
-
-    popt1, pcov1 = curve_fit(function_to_fit, [0], [1.0 + rp_over_rs], p0=[-aprox / 2])
-    popt2, pcov2 = curve_fit(function_to_fit, [0], [1.0 + rp_over_rs], p0=[aprox / 2])
-
-    return (popt2[0] - popt1[0]) / 24 / 60 / 60
+    # the eclipse is the transit of the orbit seen from the opposite side
+    return transit_duration(rp_over_rs, period, sma_over_rs, eccentricity, inclination, periastron + 180)
 
 
 def eclipse_depth(fp_over_fs, rp_over_rs, period, sma_over_rs, eccentricity, inclination, periastron, precision=2):
@@ -575,25 +564,36 @@ def exotethys(stellar_logg, stellar_temperature, stellar_metallicity, filter_nam
     w.write(r)
     w.close()
 
-    try:
+    def _calculate():
+
         sail.ldc_calculate(parameters_file)
 
-        results = open_dict(output_file)
+        return open_dict(output_file)['passbands'][
+            'ww_{0}.pass'.format(run_id)][method_map[ldc_method]]['coefficients']
 
+    try:
+
+        try:
+            ldcs = _calculate()
+        except (Exception, SystemExit):  # ExoTETHyS calls exit() when no model can be calculated
+            # a stellar model file may be corrupted: remove such files and try once more
+            plc_data.reset_exotethys_data()
+            ldcs = _calculate()
+
+    except (Exception, SystemExit) as e:
+        raise PyLCProcessError(
+            'LDCs could not be calculated for logg={0}, Teff={1}, M/H={2}, filter={3}, stellar_model={4}. '
+            'Please check that the stellar parameters and the filter are covered by the stellar model.'.format(
+                stellar_logg, stellar_temperature, stellar_metallicity, filter_name, stellar_model)) from e
+
+    finally:
         for ff in glob.glob(os.path.join(path, '*{0}*'.format(run_id))):
             os.remove(ff)
 
-        ldcs = results['passbands']['ww_{0}.pass'.format(run_id)][method_map[ldc_method]]['coefficients']
+    while len(ldcs) < 4:
+        ldcs = np.append(ldcs, 0)
 
-        while len(ldcs) < 4:
-            ldcs = np.append(ldcs, 0)
-
-        return ldcs
-
-    except:
-        plc_data.reset_exotethys_data()
-        return exotethys(stellar_logg, stellar_temperature, stellar_metallicity, filter_name, wlrange, ldc_method,
-                         stellar_model)
+    return ldcs
 
 
 def convert_to_bjd_tdb(ra, dec, time_array, time_format):

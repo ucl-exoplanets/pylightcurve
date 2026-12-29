@@ -91,4 +91,21 @@ def test_fitting():
                     walkers=10, iterations=1000, burn_in=1000000)
 
 
+def test_curve_fit_uncertainties(tmp_path):
 
+    # the quoted uncertainties are three times the scatter and must not be rescaled
+    x = np.linspace(0, 1, 300)
+    y = 2 + 0.5 * x + np.random.default_rng(0).normal(0, 0.01, 300)
+    fitting = plc.Fitting(x, y, np.ones(300) * 0.03, lambda x, a, b, c: a + b * x + c,
+                          [2., 0.5, 0.], [0., -5., np.nan], [4., 5., np.nan], optimiser='curve_fit')
+    fitting.run()
+
+    design = np.array([np.ones(300), x]).T
+    expected = np.sqrt(np.diag(np.linalg.inv(np.dot(design.T, design)))) * 0.03
+    assert abs(fitting.results['parameters']['p0']['p_error'] / expected[0] - 1) < 1e-2
+    assert abs(fitting.results['parameters']['p1']['p_error'] / expected[1] - 1) < 1e-2
+    assert np.allclose(np.diag(fitting.results['statistics']['corr_matrix']), 1)
+
+    fitting.save_results(str(tmp_path / 'results.txt'))
+    fitting.plot_corner(str(tmp_path / 'corner.pdf'))
+    fitting.plot_traces(str(tmp_path / 'traces.pdf'))

@@ -242,11 +242,13 @@ def fit_two_d_gaussian(datax, datay, dataz, errors=None, positive=False, symmetr
                                    p0=initial_values, maxfev=maxfev,
                                    bounds=(np.array(bounds_1), np.array(bounds_2)))
 
-    if not symmetric:
+    if not symmetric and extend == 2:
 
+        # the same ellipse, described with the major axis first
         if popt[5] > popt[4]:
-            popt[4], popt[5] = popt[5], popt[4]
-            pcov[4][4], pcov[5][5] = pcov[5][5], pcov[4][4]
-            popt[6] = -popt[6]
+            order = [0, 1, 2, 3, 5, 4, 6]
+            popt = popt[order]
+            pcov = pcov[order][:, order]
+            popt[6] += np.pi / 2 if popt[6] <= 0 else - np.pi / 2
 
     return popt, pcov

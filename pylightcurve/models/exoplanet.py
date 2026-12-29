@@ -919,7 +919,7 @@ class Planet:
                 parameter_data['print_name'] = parameter_data['print_name'].split(':')[0]
                 observation.dict['parameters'][parameter_sub_name] = parameter_data
                 if fitting.results['parameters'][parameter_name]['initial'] is not None:
-                    number_of_free_parameters += 0
+                    number_of_free_parameters += 1
 
             observation.dict['output_series']['model'] = observation.full_model(None, fitting.results['parameters_final'])
             observation.dict['output_series']['trend'] = observation.splitted_model(None, fitting.results['parameters_final'])[0]
@@ -1421,7 +1421,7 @@ class Planet:
                 parameter_data['print_name'] = parameter_data['print_name'].split(':')[0]
                 observation.dict['parameters'][parameter_sub_name] = parameter_data
                 if fitting.results['parameters'][parameter_name]['initial'] is not None:
-                    number_of_free_parameters += 0
+                    number_of_free_parameters += 1
 
             observation.dict['output_series']['model'] = observation.full_model(None, fitting.results['parameters_final'])
             observation.dict['output_series']['trend'] = observation.splitted_model(None, fitting.results['parameters_final'])[0]

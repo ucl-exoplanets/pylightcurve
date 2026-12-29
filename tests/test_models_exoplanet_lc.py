@@ -194,3 +194,31 @@ def test_exoplanet_lc():
 
     with pytest.raises(plc.PyLCInputError):
         plc.convert_to_relflux(np.ones(10) * 10, np.ones(10) * 0.01, 'xx')
+
+
+def test_eclipse_integrated_full_orbit():
+
+    # no flux may be lost while the planet is in front of the star
+    period, exp_time = 3.5, 0.001
+    time_array = np.linspace(0, period, 501)
+    pars = (0.01, 0.1, period, 9.0, 0.0, 87.0, 0.0, 0.0, time_array)
+
+    assert np.allclose(plc.eclipse_integrated(*pars, exp_time), plc.eclipse(*pars), rtol=0, atol=1e-8)
+
+
+def test_eclipse_duration_eccentric():
+
+    # HD 80606 b, compared with a dense sampling of the orbit
+    pars = (111.4367, 94.452, 0.93183, 89.24, 301.13)
+    mid = plc.eclipse_mid_time(*pars, 0)
+    time_array = mid + np.linspace(-0.2, 0.2, 400001)
+    inside = plc.planet_star_projected_distance(*pars, 0, time_array) < 1.1
+    reference = np.sum(inside) * (time_array[1] - time_array[0])
+
+    assert abs(plc.eclipse_duration(0.1, *pars) / reference - 1) < 1e-3
+
+
+def test_exotethys_out_of_grid():
+
+    with pytest.raises(plc.PyLCProcessError):
+        plc.exotethys(4.4, 20000., 0., 'COUSINS_R')
