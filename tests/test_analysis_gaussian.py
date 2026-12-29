@@ -103,3 +103,13 @@ def test_find_single_star_wide_frame():
     star = plc.find_single_star(frame, 250, 50)
     assert star is not None
     assert abs(star[0] - 250.3) < 0.1 and abs(star[1] - 50.2) < 0.1
+
+
+def test_fit_two_d_gaussian_major_axis():
+
+    y, x = np.mgrid[0:60, 0:60] + 0.5
+    for theta in [-0.6, 0.3]:
+        data = plc.two_d_gaussian(x, y, 100, 10, 30, 31, 2, 5, theta)
+        popt, pcov = plc.fit_two_d_gaussian(x, y, data)
+        assert popt[4] >= popt[5]
+        assert np.allclose(plc.two_d_gaussian(x, y, *popt), data, atol=1e-3)
