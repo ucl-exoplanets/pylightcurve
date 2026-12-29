@@ -331,7 +331,7 @@ class Fitting:
 
             popt, pcov = curve_fit(self._internal_model_curve_fit, self.input_data_x,
                                    self.input_data_y, sigma=self.input_data_y_unc, p0=self.internal_initials,
-                                   maxfev=self.iterations
+                                   maxfev=self.iterations, absolute_sigma=True
                                    )
 
             for var in range(len(self.names)):
@@ -342,7 +342,7 @@ class Fitting:
                                 'initial': None, 'min_allowed': None, 'max_allowed': None,
                                 'trace': None, 'trace_bins': None, 'trace_counts': None,
                                 'value': self.initials[var], 'm_error': None, 'p_error': None,
-                                'print_value': self.initials[var], 'print_m_error': '-', 'print_p_error': '-'}
+                                'print_value': str(self.initials[var]), 'print_m_error': '-', 'print_p_error': '-'}
 
                 else:
 
@@ -378,7 +378,7 @@ class Fitting:
                 self.results['parameters'][self.names[var]] = variable
                 self.results['parameters_final'].append(variable['value'])
 
-            self.results['statistics']['corr_matrix'] = pcov
+            self.results['statistics']['corr_matrix'] = pcov / np.sqrt(np.outer(np.diag(pcov), np.diag(pcov)))
             self.results['statistics']['corr_variables'] = ','.join(self.fitted_parameters)
 
             self._postfit()
@@ -606,11 +606,13 @@ class Fitting:
 
     def plot_corner(self, export_file):
 
-        plot_mcmc_corner(self, export_file)
+        if self.optimiser == 'emcee':  # there are no traces to plot otherwise
+            plot_mcmc_corner(self, export_file)
 
     def plot_traces(self, export_file):
 
-        plot_mcmc_traces(self, export_file)
+        if self.optimiser == 'emcee':  # there are no traces to plot otherwise
+            plot_mcmc_traces(self, export_file)
 
 
 # for compatibility reasons
