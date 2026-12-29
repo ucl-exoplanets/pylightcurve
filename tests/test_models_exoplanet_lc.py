@@ -194,3 +194,13 @@ def test_exoplanet_lc():
 
     with pytest.raises(plc.PyLCInputError):
         plc.convert_to_relflux(np.ones(10) * 10, np.ones(10) * 0.01, 'xx')
+
+
+def test_eclipse_integrated_full_orbit():
+
+    # no flux may be lost while the planet is in front of the star
+    period, exp_time = 3.5, 0.001
+    time_array = np.linspace(0, period, 501)
+    pars = (0.01, 0.1, period, 9.0, 0.0, 87.0, 0.0, 0.0, time_array)
+
+    assert np.allclose(plc.eclipse_integrated(*pars, exp_time), plc.eclipse(*pars), rtol=0, atol=1e-8)

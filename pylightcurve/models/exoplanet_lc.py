@@ -419,7 +419,7 @@ def eclipse_integrated(fp_over_fs, rp_over_rs, period, sma_over_rs, eccentricity
                                    mid_time, time_array_hr)
 
     projected_distance = np.where(
-        position_vector[0] < 0, 1.0 + 5.0 * rp_over_rs,
+        position_vector[0] < 0, 1.0 + 5.0 / rp_over_rs,
         np.sqrt(position_vector[1] * position_vector[1] + position_vector[2] * position_vector[2]))
 
     return np.mean(np.reshape(
